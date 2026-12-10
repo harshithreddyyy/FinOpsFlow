@@ -1,0 +1,37 @@
+{
+    "project": "FinOpsFlow",
+    "schema_scope": "Project-specific FOCUS-aligned subset",
+    "record_count": 20000,
+    "column_count": 20,
+    "columns": [
+        "BillingAccountId",
+        "BillingCurrency",
+        "BillingPeriodStart",
+        "BillingPeriodEnd",
+        "ChargeCategory",
+        "ChargeClass",
+        "ChargeDescription",
+        "ChargePeriodStart",
+        "ChargePeriodEnd",
+        "ConsumedQuantity",
+        "ConsumedUnit",
+        "EffectiveCost",
+        "BilledCost",
+        "Provider",
+        "Publisher",
+        "RegionId",
+        "ResourceId",
+        "ServiceCategory",
+        "ServiceName",
+        "SubAccountId"
+    ],
+    "provider_counts": {
+        "AWS": 10000,
+        "Azure": 10000
+    },
+    "file_format": "Parquet",
+    "compression": "Snappy",
+    "export_verified": true,
+    "output_file": "C:\\Users\\jaleh\\FinOpsFlow\\data\\parquet\\focus_billing.parquet",
+    "file_size_bytes": 699474
+}

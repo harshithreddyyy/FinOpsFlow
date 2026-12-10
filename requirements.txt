@@ -1,0 +1,19 @@
+
+# Data processing
+pandas>=2.2,<3.0
+numpy>=1.26,<3.0
+
+# Columnar data processing and storage
+pyarrow>=18,<24
+
+# Analytical database
+duckdb>=1.2,<2.0
+
+# Configuration and validation
+PyYAML>=6,<7
+pydantic>=2.10,<3.0
+python-dotenv>=1,<2
+
+# Testing and terminal output
+pytest>=8,<10
+rich>=13,<15

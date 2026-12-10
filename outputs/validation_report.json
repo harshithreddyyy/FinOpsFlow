@@ -1,0 +1,42 @@
+{
+    "project": "FinOpsFlow",
+    "validation_status": "PASS",
+    "total_records": 20000,
+    "total_columns": 20,
+    "schema_valid": true,
+    "missing_columns": [],
+    "extra_columns": [],
+    "required_field_nulls": {
+        "BillingAccountId": 0,
+        "BillingCurrency": 0,
+        "ChargeCategory": 0,
+        "ChargePeriodStart": 0,
+        "ChargePeriodEnd": 0,
+        "BilledCost": 0,
+        "EffectiveCost": 0,
+        "Provider": 0,
+        "ServiceName": 0
+    },
+    "missing_required_values": 0,
+    "provider_counts": {
+        "AWS": 10000,
+        "Azure": 10000
+    },
+    "invalid_provider_count": 0,
+    "invalid_dates": {
+        "BillingPeriodStart": 0,
+        "BillingPeriodEnd": 0,
+        "ChargePeriodStart": 0,
+        "ChargePeriodEnd": 0
+    },
+    "invalid_numeric_values": {
+        "ConsumedQuantity": 0,
+        "EffectiveCost": 0,
+        "BilledCost": 0
+    },
+    "negative_cost_counts": {
+        "EffectiveCost": 0,
+        "BilledCost": 0
+    },
+    "invalid_charge_periods": 0
+}

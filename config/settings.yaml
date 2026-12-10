@@ -1,0 +1,30 @@
+
+project:
+  name: FinOpsFlow
+  version: 1.0.0
+  description: Cloud Cost Intelligence and Unit Economics Engine
+
+environment:
+  mode: development
+  debug: true
+
+paths:
+  raw_data: data/raw
+  processed_data: data/processed
+  parquet_data: data/parquet
+  output_data: outputs
+
+database:
+  engine: duckdb
+  database_path: data/finopsflow.duckdb
+
+processing:
+  batch_size: 100000
+  file_format: parquet
+
+normalization:
+  target_standard: FOCUS
+  target_version: "1.0"
+
+logging:
+  level: INFO
