@@ -1,0 +1,10 @@
+
+version: 2
+
+sources:
+  - name: finops
+    description: Raw cloud billing data from AWS and Azure
+    schema: main
+    tables:
+      - name: aws_billing
+      - name: azure_billing
