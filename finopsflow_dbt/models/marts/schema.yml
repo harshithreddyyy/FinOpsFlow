@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: fct_focus_billing
+    description: "Unified FOCUS-aligned cloud billing data for AWS and Azure"
+
+    columns:
+      - name: ProviderName
+        description: "Cloud provider name"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AWS', 'AZURE']
+
+      - name: EffectiveCost
+        description: "Normalized effective cloud cost"
+        data_tests:
+          - not_null
+
+      - name: BillingCurrency
+        description: "Billing currency"
+        data_tests:
+          - not_null
+
+      - name: ServiceCategory
+        description: "Standardized cloud service category"
+        data_tests:
+          - not_null

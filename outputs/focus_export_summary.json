@@ -33,5 +33,5 @@
     "compression": "Snappy",
     "export_verified": true,
     "output_file": "C:\\Users\\jaleh\\FinOpsFlow\\data\\parquet\\focus_billing.parquet",
-    "file_size_bytes": 699474
+    "file_size_bytes": 703236
 }

@@ -47,8 +47,7 @@ def normalize_aws():
     )
     normalized["ConsumedUnit"] = "UsageUnit"
 
-    # Demo assumption: the mock data has no discount or commitment allocation.
-    # Therefore, EffectiveCost is set equal to BilledCost for this project demo.
+    # Demo assumption: no discount or commitment allocation.
     normalized["BilledCost"] = pd.to_numeric(
         df["lineItem/UnblendedCost"], errors="coerce"
     )
@@ -58,17 +57,36 @@ def normalize_aws():
     normalized["Publisher"] = "Amazon Web Services"
     normalized["RegionId"] = df["product/region"]
     normalized["ResourceId"] = df["lineItem/ResourceId"]
-    normalized["ServiceCategory"] = "Cloud"
-    normalized["ServiceName"] = df["product/ProductName"]
+
+    # Normalize AWS services into common categories.
+    service_categories = {
+        "AmazonEC2": "Compute",
+        "AWSLambda": "Serverless",
+        "AmazonEKS": "Containers",
+        "AmazonRDS": "Database",
+        "AmazonS3": "Storage",
+    }
+
+    normalized["ServiceName"] = df["product/ProductName"].astype(str)
+
+    normalized["ServiceCategory"] = (
+        normalized["ServiceName"]
+        .map(service_categories)
+        .fillna("Other")
+    )
+
     normalized["SubAccountId"] = df["lineItem/UsageAccountId"]
 
     normalized = normalized[FOCUS_COLUMNS]
 
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     normalized.to_parquet(OUTPUT_FILE, index=False)
 
     print(f"\nInput records: {len(df):,}")
     print(f"Output records: {len(normalized):,}")
-    print(f"Output columns: {len(normalized.columns)}")
+    print("\nService category breakdown:")
+    print(normalized["ServiceCategory"].value_counts().to_string())
+
     print(f"\nSaved to: {OUTPUT_FILE}")
     print("\nAWS normalization completed successfully!")
 

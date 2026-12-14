@@ -47,8 +47,7 @@ def normalize_azure():
     )
     normalized["ConsumedUnit"] = df["UnitOfMeasure"]
 
-    # Demo assumption: the mock data has no discount or commitment allocation.
-    # EffectiveCost is therefore set equal to BilledCost in this demo.
+    # Demo assumption: no discount or commitment allocation.
     normalized["BilledCost"] = pd.to_numeric(
         df["CostInBillingCurrency"], errors="coerce"
     )
@@ -58,17 +57,36 @@ def normalize_azure():
     normalized["Publisher"] = "Microsoft"
     normalized["RegionId"] = df["Region"]
     normalized["ResourceId"] = df["ResourceId"]
-    normalized["ServiceCategory"] = df["MeterCategory"]
-    normalized["ServiceName"] = df["ProductName"]
+
+    # Normalize Azure products into common categories.
+    service_categories = {
+        "Virtual Machines": "Compute",
+        "Blob Storage": "Storage",
+        "Azure Kubernetes Service": "Containers",
+        "Azure SQL Database": "Database",
+        "Azure Functions": "Serverless",
+    }
+
+    normalized["ServiceName"] = df["ProductName"].astype(str)
+
+    normalized["ServiceCategory"] = (
+        normalized["ServiceName"]
+        .map(service_categories)
+        .fillna("Other")
+    )
+
     normalized["SubAccountId"] = df["SubscriptionId"]
 
     normalized = normalized[FOCUS_COLUMNS]
 
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     normalized.to_parquet(OUTPUT_FILE, index=False)
 
     print(f"\nInput records: {len(df):,}")
     print(f"Output records: {len(normalized):,}")
-    print(f"Output columns: {len(normalized.columns)}")
+    print("\nService category breakdown:")
+    print(normalized["ServiceCategory"].value_counts().to_string())
+
     print(f"\nSaved to: {OUTPUT_FILE}")
     print("\nAzure normalization completed successfully!")
 
