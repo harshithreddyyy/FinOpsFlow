@@ -3,6 +3,7 @@ import streamlit as st
 import duckdb
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 from pathlib import Path
 
 # ==========================================
@@ -16,9 +17,7 @@ st.set_page_config(
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-
 DB_PATH = ROOT / "data" / "finopsflow.duckdb"
-DAU_PATH = ROOT / "data" / "processed" / "daily_active_users.csv"
 
 # ==========================================
 # 2. CUSTOM STYLE
@@ -161,9 +160,7 @@ try:
         )
 
         filtered_df = filtered_df[
-            filtered_df[provider_col].isin(
-                selected_providers
-            )
+            filtered_df[provider_col].isin(selected_providers)
         ]
 
     if service_col:
@@ -178,9 +175,7 @@ try:
         )
 
         filtered_df = filtered_df[
-            filtered_df[service_col].isin(
-                selected_services
-            )
+            filtered_df[service_col].isin(selected_services)
         ]
 
     # ==========================================
@@ -192,27 +187,13 @@ try:
     total_cost = filtered_df[cost_col].sum()
     total_records = len(filtered_df)
 
-    avg_cost = (
-        total_cost / total_records
-        if total_records else 0
-    )
+    avg_cost = total_cost / total_records if total_records else 0
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric(
-        "Total Cloud Cost",
-        f"${total_cost:,.2f}"
-    )
-
-    col2.metric(
-        "Billing Records",
-        f"{total_records:,}"
-    )
-
-    col3.metric(
-        "Average Cost / Record",
-        f"${avg_cost:,.2f}"
-    )
+    col1.metric("Total Cloud Cost", f"${total_cost:,.2f}")
+    col2.metric("Billing Records", f"{total_records:,}")
+    col3.metric("Average Cost / Record", f"${avg_cost:,.2f}")
 
     # ==========================================
     # 8. PROVIDER ANALYSIS
@@ -236,14 +217,9 @@ try:
             title="AWS vs Azure Cost"
         )
 
-        fig_provider.update_layout(
-            template="plotly_dark"
-        )
+        fig_provider.update_layout(template="plotly_dark")
 
-        st.plotly_chart(
-            fig_provider,
-            use_container_width=True
-        )
+        st.plotly_chart(fig_provider, use_container_width=True)
 
     # ==========================================
     # 9. SERVICE CATEGORY ANALYSIS
@@ -264,18 +240,12 @@ try:
             service_summary,
             x=service_col,
             y="TotalCost",
-            title="Cloud Cost by Service Category",
-            text_auto=".2s"
+            title="Cloud Cost by Service Category"
         )
 
-        fig_service.update_layout(
-            template="plotly_dark"
-        )
+        fig_service.update_layout(template="plotly_dark")
 
-        st.plotly_chart(
-            fig_service,
-            use_container_width=True
-        )
+        st.plotly_chart(fig_service, use_container_width=True)
 
     # ==========================================
     # 10. SPENDING TREND
@@ -290,9 +260,7 @@ try:
             subset=[date_col]
         ).copy()
 
-        trend_df["BillingDate"] = (
-            trend_df[date_col].dt.date
-        )
+        trend_df["BillingDate"] = trend_df[date_col].dt.date
 
         daily_summary = (
             trend_df.groupby("BillingDate", as_index=False)
@@ -307,14 +275,9 @@ try:
             title="Daily Cloud Spending"
         )
 
-        fig_trend.update_layout(
-            template="plotly_dark"
-        )
+        fig_trend.update_layout(template="plotly_dark")
 
-        st.plotly_chart(
-            fig_trend,
-            use_container_width=True
-        )
+        st.plotly_chart(fig_trend, use_container_width=True)
 
     # ==========================================
     # 11. PROVIDER COST SUMMARY
@@ -395,14 +358,9 @@ try:
                 title="Daily Cloud Cost per Active User"
             )
 
-            fig_unit.update_layout(
-                template="plotly_dark"
-            )
+            fig_unit.update_layout(template="plotly_dark")
 
-            st.plotly_chart(
-                fig_unit,
-                use_container_width=True
-            )
+            st.plotly_chart(fig_unit, use_container_width=True)
 
             st.subheader("Daily Active Users")
 
@@ -414,14 +372,9 @@ try:
                 title="Daily Active User Trend"
             )
 
-            fig_users.update_layout(
-                template="plotly_dark"
-            )
+            fig_users.update_layout(template="plotly_dark")
 
-            st.plotly_chart(
-                fig_users,
-                use_container_width=True
-            )
+            st.plotly_chart(fig_users, use_container_width=True)
 
             st.subheader("Unit Economics Data")
 
@@ -435,19 +388,124 @@ try:
             st.warning("No Unit Economics records found.")
 
     except Exception as e:
+        st.warning(f"Unit Economics could not be loaded: {e}")
+
+    # ==========================================
+    # 13. SANKEY COST FLOW DIAGRAM
+    # ==========================================
+
+    st.markdown("---")
+    st.header("🌊 Cloud Cost Flow – Sankey Diagram")
+
+    if provider_col and service_col:
+
+        provider_flow = (
+            filtered_df.groupby(provider_col)[cost_col].sum()
+        )
+
+        service_flow = (
+            filtered_df.groupby(
+                [provider_col, service_col]
+            )[cost_col]
+            .sum()
+            .reset_index()
+        )
+
+        providers_list = provider_flow.index.tolist()
+
+        services_list = sorted(
+            service_flow[service_col].dropna().unique().tolist()
+        )
+
+        labels = (
+            ["Total Cloud Cost"]
+            + [f"Provider: {p}" for p in providers_list]
+            + [f"Service: {s}" for s in services_list]
+        )
+
+        provider_nodes = {
+            p: i + 1
+            for i, p in enumerate(providers_list)
+        }
+
+        service_nodes = {
+            s: i + 1 + len(providers_list)
+            for i, s in enumerate(services_list)
+        }
+
+        sources = []
+        targets = []
+        values = []
+
+        # Total Cost to Providers
+
+        for provider in providers_list:
+
+            sources.append(0)
+            targets.append(provider_nodes[provider])
+            values.append(float(provider_flow.loc[provider]))
+
+        # Providers to Services
+
+        for _, row in service_flow.iterrows():
+
+            provider = row[provider_col]
+            service = row[service_col]
+
+            if pd.isna(service):
+                continue
+
+            sources.append(provider_nodes[provider])
+            targets.append(service_nodes[service])
+            values.append(float(row[cost_col]))
+
+        fig_sankey = go.Figure(
+            data=[
+                go.Sankey(
+                    node=dict(
+                        pad=20,
+                        thickness=20,
+                        label=labels
+                    ),
+                    link=dict(
+                        source=sources,
+                        target=targets,
+                        value=values
+                    )
+                )
+            ]
+        )
+
+        fig_sankey.update_layout(
+            title="Total Cloud Cost → Providers → Service Categories",
+            template="plotly_dark",
+            height=600,
+            font_size=12
+        )
+
+        st.plotly_chart(
+            fig_sankey,
+            use_container_width=True
+        )
+
+        st.caption(
+            "Cloud spending flow from total cost through "
+            "providers into service categories."
+        )
+
+    else:
         st.warning(
-            f"Unit Economics could not be loaded: {e}"
+            "Provider and Service Category columns are required "
+            "for the Sankey chart."
         )
 
     # ==========================================
-    # 13. BILLING RECORDS
+    # 14. BILLING RECORDS
     # ==========================================
 
     with st.expander("🔍 View Billing Records"):
 
-        st.caption(
-            f"Database table: {source_table}"
-        )
+        st.caption(f"Database table: {source_table}")
 
         st.dataframe(
             filtered_df,
@@ -456,14 +514,12 @@ try:
         )
 
     # ==========================================
-    # 14. FOOTER
+    # 15. FOOTER
     # ==========================================
 
     st.markdown("---")
 
-    st.success(
-        "FinOpsFlow dashboard loaded successfully!"
-    )
+    st.success("FinOpsFlow dashboard loaded successfully!")
 
     st.caption(
         "FinOpsFlow | Cloud Cost Intelligence | "
@@ -476,6 +532,4 @@ except Exception as error:
 
     st.error(f"Dashboard Error: {error}")
 
-    st.info(
-        "Please share the error message so we can fix it."
-    )
+    st.info("Please share the error message so we can fix it.")
