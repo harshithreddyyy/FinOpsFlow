@@ -251,3 +251,37 @@ The project includes:
 
 **Project:** FinOpsFlow  
 **Focus:** Cloud FinOps, Multi-cloud Analytics, Unit Economics, and Cost Monitoring
+## Dashboard Screenshots
+
+### 1. Cloud Cost Overview
+![Cloud Cost Overview](outputs/screenshots/01_cloud_cost_overview.png)
+
+### 2. Provider Analysis
+![Provider Analysis](outputs/screenshots/02_provider_analysis.png)
+
+### 3. Service Category
+![Service Category](outputs/screenshots/03_service_category.png)
+
+### 4. Spending Trend
+![Spending Trend](outputs/screenshots/04_spending_trend.png)
+
+### 5. Provider Summary
+![Provider Summary](outputs/screenshots/05_provider_summary.png)
+
+### 6. Unit Economics
+![Unit Economics](outputs/screenshots/06_unit_economics.png)
+
+### 7. Daily Cost per User
+![Daily Cost per User](outputs/screenshots/07_daily_cost_per_user.png)
+
+### 8. Daily Usage
+![Daily Usage](outputs/screenshots/08_daily_usage.png)
+
+### 9. Unit Economics Analysis
+![Unit Economics Analysis](outputs/screenshots/09_unit_economics.png)
+
+### 10. Sankey Diagram
+![Sankey Diagram](outputs/screenshots/10_sankey_diagram.png)
+
+### 11. Billing Records
+![Billing Records](outputs/screenshots/011_billing_records.png)
